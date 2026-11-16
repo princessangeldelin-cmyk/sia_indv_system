@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Enums;
+
+enum UserRole: string
+{
+    case SUPER_ADMIN = 'super_admin';
+    case OWNER = 'owner';
+    case CASHIER = 'cashier';
+    case KITCHEN = 'kitchen';
+    case WAITER = 'waiter';
+    case CUSTOMER = 'customer';
+
+    public function label(): string
+    {
+        return match($this) {
+            self::SUPER_ADMIN => 'Super Admin',
+            self::OWNER => 'Owner',
+            self::CASHIER => 'Cashier',
+            self::KITCHEN => 'Kitchen',
+            self::WAITER => 'Waiter',
+            self::CUSTOMER => 'Customer',
+        };
+    }
+}
