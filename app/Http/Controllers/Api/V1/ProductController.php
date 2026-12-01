@@ -32,10 +32,7 @@ class ProductController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $query = Product::query();
-        if (($filters['include'] ?? null) === 'category') {
-            $query->with('category');
-        }
+        $query = Product::with('category');
 
         $products = $query
             ->when(isset($filters['search']), fn ($query) => $query->where('name', 'like', '%' . $filters['search'] . '%'))
@@ -53,6 +50,7 @@ class ProductController extends Controller
     public function show(Product $product, Request $request): ProductResource
     {
         $this->authorize('view', $product);
+        $product->loadMissing('category');
 
         if ($request->query('include') === 'category') {
             $product->load('category');

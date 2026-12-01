@@ -16,11 +16,17 @@ class ProductResource extends JsonResource
             'price' => (float) $this->price,
             'image_url' => $this->image ? asset('storage/' . $this->image) : null,
             'category_id' => $this->category_id,
+            'category_name' => $this->category?->name,
             'is_available' => (bool) $this->is_available,
+            'availability' => $this->is_available && (!$this->track_stock || $this->stock > 0)
+                ? 'available'
+                : 'unavailable',
             'track_stock' => (bool) $this->track_stock,
-            'stock' => $this->when($this->track_stock, $this->stock),
+            'stock' => (int) $this->stock,
             'min_stock' => $this->when($this->track_stock, $this->min_stock),
-            'category' => CategoryResource::make($this->whenLoaded('category')),
+            'category' => $request->query('include') === 'category'
+                ? CategoryResource::make($this->whenLoaded('category'))
+                : $this->category?->name,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

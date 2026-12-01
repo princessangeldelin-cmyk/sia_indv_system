@@ -28,8 +28,8 @@ class TokenController extends Controller
         }
 
         $abilities = $user->hasRole('owner')
-            ? ['catalog:read', 'catalog:write']
-            : ['catalog:read'];
+            ? ['catalog:read', 'catalog:write', 'pos:read', 'pos:write']
+            : ['catalog:read', 'pos:read', 'pos:write'];
 
         $token = $user->createToken($credentials['device_name'], $abilities);
 

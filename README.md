@@ -37,9 +37,9 @@ Configure the database credentials and application URL in `.env` before running 
 
 After registering a store, run `php artisan db:seed` to add a sample café menu to any empty store catalog. Existing products are left unchanged.
 
-## POS Catalog API
+## POS Integration API
 
-The versioned API uses Laravel Sanctum bearer tokens. Send `Accept: application/json` with every request. Obtain a token by posting credentials to `/api/v1/login`:
+The versioned API uses Laravel Sanctum bearer tokens. Send `Accept: application/json` and `Content-Type: application/json` with requests. Obtain a token by posting credentials to `/api/v1/login`:
 
 ```json
 {
@@ -49,7 +49,25 @@ The versioned API uses Laravel Sanctum bearer tokens. Send `Accept: application/
 }
 ```
 
-Use the returned `access_token` as `Authorization: Bearer <token>`. `GET /api/v1/products` reads the catalog; only owners can create, update, or delete products. Revoke a token with `POST /api/v1/logout`.
+Use the returned `access_token` as `Authorization: Bearer <token>`. Owner and cashier tokens can read the dashboard, products, categories, orders, transactions, reports, and inventory status, and can create orders, process payments, and record full refunds. Only owners can create, update, or delete catalog products. Revoke a token with `POST /api/v1/logout`.
+
+### POS endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/dashboard` | POS order and sales summary |
+| GET | `/api/v1/products` | Paginated products, category name, stock, and availability |
+| GET | `/api/v1/categories` | Active product categories |
+| POST | `/api/v1/orders` | Create an order from `customer_name` and `items` (`product_id`, `quantity`) |
+| GET | `/api/v1/orders` | Paginated order history and line items |
+| POST | `/api/v1/payments` | Pay an order using `order_id`, `payment_method`, and `amount_paid` |
+| GET | `/api/v1/transactions` | Paginated order payment/refund records |
+| GET | `/api/v1/reports/sales` | Daily, weekly, and monthly sales totals |
+| GET | `/api/v1/reports/top-products` | Best-selling products |
+| POST | `/api/v1/refunds` | Record a full refund for a paid order (`order_id`, optional `reason` and `amount`) |
+| GET | `/api/v1/inventory-status` | Stock and availability status |
+
+Orders use the store's configured tax and service-charge settings. Payment processing records the payment in the order; refunds are full refunds recorded in the order history and restore stock when it had been reduced. The API does not connect to an external payment gateway.
 
 ## Deployment
 
