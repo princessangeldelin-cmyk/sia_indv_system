@@ -20,7 +20,7 @@ new #[Layout('components.admin-layout')] class extends Component
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'role' => ['required', 'string'],
+            'role' => ['required', 'in:cashier'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -38,7 +38,7 @@ new #[Layout('components.admin-layout')] class extends Component
     public function with(): array
     {
         return [
-            'roles' => UserRole::cases(),
+            'roles' => [UserRole::CASHIER],
         ];
     }
 }; ?>
@@ -80,7 +80,7 @@ new #[Layout('components.admin-layout')] class extends Component
                     <!-- Role Selection -->
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Role & access</label>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 gap-4">
                             @foreach($roles as $r)
                                 @if($r !== \App\Enums\UserRole::OWNER && $r !== \App\Enums\UserRole::CUSTOMER)
                                 <label class="relative cursor-pointer group">
@@ -90,8 +90,6 @@ new #[Layout('components.admin-layout')] class extends Component
                                             <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 peer-checked:bg-indigo-100 peer-checked:text-indigo-600 transition-colors">
                                                 @if($r === \App\Enums\UserRole::CASHIER)
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2-2v14a2 2 0 002 2z"></path></svg>
-                                                @elseif($r === \App\Enums\UserRole::KITCHEN)
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                                                 @else
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                                                 @endif
@@ -99,10 +97,7 @@ new #[Layout('components.admin-layout')] class extends Component
                                             <div>
                                                 <span class="block font-bold text-slate-700 peer-checked:text-indigo-700">{{ $r->label() }}</span>
                                                 <span class="block text-xs text-slate-500">
-                                                    @if($r === \App\Enums\UserRole::CASHIER) Access the cashier and reports.
-                                                    @elseif($r === \App\Enums\UserRole::KITCHEN) Access the kitchen order display.
-                                                    @else Access table ordering.
-                                                    @endif
+                                                    Access the POS register.
                                                 </span>
                                             </div>
                                         </div>

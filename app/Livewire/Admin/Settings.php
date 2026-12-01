@@ -19,16 +19,6 @@ class Settings extends Component
     public $serviceCharge;
     public $printerName;
     
-    // Midtrans
-    public $midtransServerKey;
-    public $midtransClientKey;
-    public $midtransIsProduction;
-
-    // Loyalty Program
-    public $loyaltyEnabled;
-    public $pointEarnRate;
-    public $pointRedeemValue;
-
     protected function rules()
     {
         return [
@@ -39,12 +29,6 @@ class Settings extends Component
             'taxRate' => 'required|numeric|min:0|max:100',
             'serviceCharge' => 'required|numeric|min:0|max:100',
             'printerName' => 'nullable|string|max:100',
-            'midtransServerKey' => 'nullable|string',
-            'midtransClientKey' => 'nullable|string',
-            'midtransIsProduction' => 'required|boolean',
-            'loyaltyEnabled' => 'required|boolean',
-            'pointEarnRate' => 'required|numeric|min:1',
-            'pointRedeemValue' => 'required|numeric|min:1',
         ];
     }
 
@@ -62,15 +46,6 @@ class Settings extends Component
         $this->taxRate = Setting::value('tax_rate', 11);
         $this->serviceCharge = Setting::value('service_charge', 5);
         $this->printerName = Setting::value('printer_name', 'Thermal_Printer');
-        
-        $this->midtransServerKey = Setting::value('midtrans_server_key', '');
-        $this->midtransClientKey = Setting::value('midtrans_client_key', '');
-        $this->midtransIsProduction = (bool) Setting::value('midtrans_is_production', 0);
-
-        // Loyalty Settings
-        $this->loyaltyEnabled = (bool) Setting::value('loyalty_enabled', 1);
-        $this->pointEarnRate = Setting::value('point_earn_rate', 10000);
-        $this->pointRedeemValue = Setting::value('point_redeem_value', 100);
     }
 
     public function updateSettings()
@@ -97,15 +72,6 @@ class Settings extends Component
         Setting::updateOrCreate(['key' => 'tax_rate'], ['value' => $this->taxRate]);
         Setting::updateOrCreate(['key' => 'service_charge'], ['value' => $this->serviceCharge]);
         Setting::updateOrCreate(['key' => 'printer_name'], ['value' => $this->printerName]);
-        
-        Setting::updateOrCreate(['key' => 'midtrans_server_key'], ['value' => $this->midtransServerKey]);
-        Setting::updateOrCreate(['key' => 'midtrans_client_key'], ['value' => $this->midtransClientKey]);
-        Setting::updateOrCreate(['key' => 'midtrans_is_production'], ['value' => $this->midtransIsProduction]);
-
-        Setting::updateOrCreate(['key' => 'loyalty_enabled'], ['value' => $this->loyaltyEnabled]);
-        Setting::updateOrCreate(['key' => 'point_earn_rate'], ['value' => $this->pointEarnRate]);
-        Setting::updateOrCreate(['key' => 'point_redeem_value'], ['value' => $this->pointRedeemValue]);
-
         session()->flash('message', 'Branding and store settings saved successfully!');
     }
 

@@ -1,96 +1,61 @@
-# Panduan Deployment LaraCarte
+# LaraCarte POS Deployment
 
-Panduan ini berisi langkah-langkah untuk mendeploy LaraCarte ke server produksi (VPS Ubuntu/Debian).
+This guide covers deploying the POS application to an Ubuntu/Debian VPS.
 
-## 1. Persiapan Server
-Pastikan server Anda memiliki:
-*   PHP 8.2 atau lebih tinggi.
-*   Ekstensi PHP: `bcmath`, `ctype`, `fileinfo`, `json`, `mbstring`, `openssl`, `pcre`, `pdo`, `tokenizer`, `xml`, `intl`.
-*   MySQL 8.0+.
-*   Nginx atau Apache.
-*   Composer.
-- Node.js & NPM (untuk compile asset).
+## Requirements
 
-## 2. Langkah Instalasi
+- PHP 8.2+ with Laravel's required extensions
+- MySQL 8+
+- Composer
+- Node.js and npm
+- Nginx or Apache
 
-### 1. Clone Repositori
+## Install
+
 ```bash
 cd /var/www
-git clone https://github.com/username/laracarte.git
+git clone <repository-url> laracarte
 cd laracarte
-```
-
-### 2. Install Dependensi
-```bash
 composer install --no-dev --optimize-autoloader
-npm install && npm run build
-```
-
-### 3. Konfigurasi Environment
-Salin file `.env` dan sesuaikan nilainya:
-```bash
+npm ci
+npm run build
 cp .env.example .env
-nano .env
 ```
-*   `APP_ENV=production`
-*   `APP_DEBUG=false`
-*   `APP_URL=https://domainanda.com`
-*   Atur koneksi database (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
-*   Atur kredensial Midtrans untuk pembayaran.
 
-### 4. Setup Database & Key
+Edit `.env` and set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, and the database credentials. Then run:
+
 ```bash
 php artisan key:generate --force
-php artisan migrate --force --seed
+php artisan migrate --force
 php artisan storage:link
-```
-
-## 3. Optimasi Produksi
-Lari perintah ini untuk meningkatkan performa:
-```bash
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 ```
 
-## 4. Konfigurasi Supervisor (Wajib)
-LaraCarte menggunakan **Reverb** (Real-time) dan **Queue**. Gunakan Supervisor untuk menjaganya tetap berjalan.
+Configure the web server document root to the project's `public` directory. Ensure `storage` and `bootstrap/cache` are writable by the web-server user.
 
-Buat file `/etc/supervisor/conf.d/laracarte-worker.conf`:
+## Queue Worker
+
+If the configured queue driver is asynchronous, keep a Laravel queue worker running with Supervisor:
+
 ```ini
-[program:laracarte-reverb]
-process_name=%(program_name)s
-command=php /var/www/laracarte/artisan reverb:start
-autostart=true
-autorestart=true
-user=www-data
-redirect_stderr=true
-stdout_logfile=/var/www/laracarte/storage/logs/reverb.log
-
 [program:laracarte-worker]
-process_name=%(program_name)s_%(process_num)02d
 command=php /var/www/laracarte/artisan queue:work --sleep=3 --tries=3
 autostart=true
 autorestart=true
 user=www-data
-numprocs=2
 redirect_stderr=true
 stdout_logfile=/var/www/laracarte/storage/logs/worker.log
 ```
 
-Kemudian jalankan:
-```bash
-sudo supervisorctl reread
-sudo supervisorctl update
-sudo supervisorctl start all
-```
+Apply the Supervisor configuration with `sudo supervisorctl reread` and `sudo supervisorctl update`.
 
-## 5. SSL & Keamanan
-Sangat disarankan menggunakan HTTPS (Certbot/Let's Encrypt):
+## HTTPS
+
+Use HTTPS in production. For Nginx, Certbot can provision and renew a Let's Encrypt certificate:
+
 ```bash
 sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx -d domainanda.com
+sudo certbot --nginx -d your-domain.example
 ```
-
----
-Jika ada kendala, silakan hubungi tim pengelola.

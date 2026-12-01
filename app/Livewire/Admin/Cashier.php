@@ -23,7 +23,6 @@ class Cashier extends Component
     public $cart = [];
     public $orderType = 'takeout';
     public $tableId = '';
-    public $customerName = '';
     public $discountAmount = 0;
     public $paymentMethod = 'cash';
     public $cashReceived = '';
@@ -39,7 +38,6 @@ class Cashier extends Component
     public $service = 0;
     public $grandTotal = 0;
     public $settlementMethod = 'cash';
-    public $isQrisModalOpen = false;
 
     protected $queryString = ['search' => ['except' => '']];
 
@@ -55,9 +53,17 @@ class Cashier extends Component
 
     public function updatedOrderType(): void
     {
-        if ($this->orderType === 'takeout') {
+        if ($this->orderType !== 'dine_in') {
             $this->tableId = '';
         }
+    }
+
+    public function clearCart(): void
+    {
+        $this->cart = [];
+        $this->discountAmount = 0;
+        $this->cashReceived = '';
+        $this->tableId = '';
     }
 
     public function setCategory(string $categoryId): void
@@ -109,11 +115,10 @@ class Cashier extends Component
     public function completeSale(): void
     {
         $this->validate([
-            'orderType' => 'required|in:dine_in,takeout',
+            'orderType' => 'required|in:dine_in,takeout,delivery',
             'tableId' => 'required_if:orderType,dine_in|nullable|integer',
-            'customerName' => 'nullable|string|max:100',
             'discountAmount' => 'required|numeric|min:0',
-            'paymentMethod' => 'required|in:cash,gcash,maya,card',
+            'paymentMethod' => 'required|in:cash,card',
             'cashReceived' => 'required_if:paymentMethod,cash|nullable|numeric|min:0',
             'posReference' => 'required|uuid',
         ]);
@@ -186,7 +191,7 @@ class Cashier extends Component
                 'table_id' => $this->orderType === 'dine_in' ? $this->tableId : null,
                 'order_type' => $this->orderType,
                 'cashier_id' => auth()->id(),
-                'customer_name' => filled($this->customerName) ? $this->customerName : 'Walk-in',
+                'customer_name' => 'Walk-in',
                 'subtotal' => $subtotal,
                 'discount_amount' => $discount,
                 'service_charge' => $service,
@@ -221,7 +226,6 @@ class Cashier extends Component
 
         $this->lastSaleOrderId = $order->id;
         $this->cart = [];
-        $this->customerName = '';
         $this->discountAmount = 0;
         $this->cashReceived = '';
         $this->posReference = (string) Str::uuid();
@@ -237,8 +241,7 @@ class Cashier extends Component
         $this->grandTotal = $this->selectedOrder->total_price;
         $this->paymentAmount = 0;
         $this->changeAmount = 0;
-        $this->settlementMethod = $this->selectedOrder->payment_method === 'qris' ? 'qris' : 'cash';
-        $this->isQrisModalOpen = false;
+        $this->settlementMethod = $this->selectedOrder->payment_method === 'card' ? 'card' : 'cash';
         $this->activeTab = 'orders';
     }
 
@@ -252,7 +255,6 @@ class Cashier extends Component
             'tax',
             'service',
             'grandTotal',
-            'isQrisModalOpen',
         ]);
     }
 
@@ -271,7 +273,7 @@ class Cashier extends Component
 
         $orderId = $this->selectedOrder->id;
         $currentOrder = Order::findOrFail($orderId);
-        $rules = ['settlementMethod' => 'required|in:cash,gcash,maya,card,qris'];
+        $rules = ['settlementMethod' => 'required|in:cash,card'];
         if ($this->settlementMethod === 'cash') {
             $rules['paymentAmount'] = ['required', 'numeric', 'min:' . $currentOrder->total_price];
         }
@@ -315,31 +317,6 @@ class Cashier extends Component
         }
     }
 
-    public function openQris(): void
-    {
-        if ($this->selectedOrder) {
-            $this->settlementMethod = 'qris';
-            $this->isQrisModalOpen = true;
-        }
-    }
-
-    public function closeQris(): void
-    {
-        $this->isQrisModalOpen = false;
-    }
-
-    public function markAsQrisPaid(): void
-    {
-        if (!$this->selectedOrder) {
-            return;
-        }
-
-        $this->paymentAmount = $this->grandTotal;
-        $this->settlementMethod = 'qris';
-        $this->markAsPaid();
-        $this->closeQris();
-    }
-
     public function printDirect(int $orderId): void
     {
         $order = Order::with(['items.product', 'table'])->findOrFail($orderId);
@@ -365,9 +342,11 @@ class Cashier extends Component
         $cartProducts = Product::whereIn('id', array_keys($this->cart))
             ->get()
             ->keyBy('id');
-        $cartSubtotal = collect($this->cart)->sum(function ($quantity, $productId) use ($cartProducts) {
-            return ($cartProducts->get($productId)?->price ?? 0) * $quantity;
-        });
+        $cartSubtotal = collect($this->cart)
+            ->map(function ($quantity, $productId) use ($cartProducts) {
+                return ($cartProducts->get($productId)?->price ?? 0) * $quantity;
+            })
+            ->sum();
         $cartDiscount = min(max(0, (float) $this->discountAmount), $cartSubtotal);
         $cartService = ceil(($cartSubtotal - $cartDiscount) * max(0, (float) Setting::value('service_charge', 5)) / 100);
         $cartTax = ceil(($cartSubtotal - $cartDiscount + $cartService) * max(0, (float) Setting::value('tax_rate', 11)) / 100);

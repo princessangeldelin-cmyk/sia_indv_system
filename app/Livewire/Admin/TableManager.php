@@ -41,6 +41,6 @@ class TableManager extends Component
     {
         return view('livewire.admin.table-manager', [
             'tables' => Table::latest()->get()
-        ])->layout('components.admin-layout', ['header' => 'Table Management & QR']);
+        ])->layout('components.admin-layout', ['header' => 'Table Management']);
     }
 }

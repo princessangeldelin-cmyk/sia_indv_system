@@ -7,15 +7,6 @@ RUN npm ci --no-audit --no-fund
 
 COPY . .
 
-ARG VITE_REVERB_APP_KEY=local
-ARG VITE_REVERB_HOST=localhost
-ARG VITE_REVERB_PORT=8080
-ARG VITE_REVERB_SCHEME=http
-ENV VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY} \
-    VITE_REVERB_HOST=${VITE_REVERB_HOST} \
-    VITE_REVERB_PORT=${VITE_REVERB_PORT} \
-    VITE_REVERB_SCHEME=${VITE_REVERB_SCHEME}
-
 RUN npm run build
 
 FROM php:8.3-apache
@@ -43,6 +34,6 @@ COPY --from=assets /app/public/build ./public/build
 RUN a2enmod rewrite headers \
     && chown -R www-data:www-data storage bootstrap/cache
 
-EXPOSE 80 8080
+EXPOSE 80
 
 CMD ["apache2-foreground"]

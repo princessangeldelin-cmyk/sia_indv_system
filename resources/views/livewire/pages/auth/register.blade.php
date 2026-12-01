@@ -74,19 +74,19 @@ $register = function () {
                     <div class="w-8 h-8 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center ring-1 ring-green-500/30">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"></path></svg>
                     </div>
-                    <span>Kitchen Display System (KDS) Management</span>
+                    <span>Fast and reliable point-of-sale checkout</span>
                 </li>
                 <li class="flex items-center gap-4">
                     <div class="w-8 h-8 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center ring-1 ring-green-500/30">
                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"></path></svg>
                     </div>
-                    <span>Real-Time Financial Reports</span>
+                    <span>Easy product and menu management</span>
                 </li>
                 <li class="flex items-center gap-4">
                     <div class="w-8 h-8 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center ring-1 ring-green-500/30">
                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"></path></svg>
                     </div>
-                    <span>Ingredient Inventory System</span>
+                    <span>Accurate cash and card payments</span>
                 </li>
             </ul>
         </div>

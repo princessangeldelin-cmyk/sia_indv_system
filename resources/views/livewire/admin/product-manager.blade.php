@@ -110,7 +110,7 @@
                                     <h2 class="mt-1 truncate text-lg font-black text-stone-900" title="{{ $product->name }}">{{ $product->name }}</h2>
                                 </div>
                                 <p class="shrink-0 text-right text-sm font-black text-stone-900">
-                                    IDR {{ number_format($product->price, 0, ',', '.') }}
+                                    ₱{{ number_format($product->price, 2) }}
                                 </p>
                             </div>
 
@@ -215,7 +215,7 @@
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="product-price" class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-stone-600">Price (IDR)</label>
+                            <label for="product-price" class="mb-1.5 block text-xs font-bold uppercase tracking-wide text-stone-600">Price (PHP)</label>
                             <input id="product-price" type="number" wire:model="price" min="0" step="0.01" inputmode="decimal" placeholder="0" class="w-full rounded-xl border-stone-200 bg-white text-sm focus:border-amber-700 focus:ring-amber-700">
                             @error('price') <p class="mt-1 text-xs font-semibold text-rose-700">{{ $message }}</p> @enderror
                         </div>
